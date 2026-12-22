@@ -8,7 +8,7 @@ Developer portfolio for 2nd-year CS internship recruiters. Static-first, no data
 ## 3. Stack & Style
 Next.js 16 (App Router, latest patch) · TypeScript (`strict: true`) · Tailwind CSS v4 · Vercel. Server Components by default; `'use client'` only where needed. Functional components, explicit prop types, small isolated edits; never rewrite untouched files.
 ## 4. Libraries
-`motion` (import from `motion/react`; convert `framer-motion` imports) · `lucide-react` (no brand logos; use inline SVGs for those). Keep snippet-specific packages (e.g. `three`, `cobe`) isolated to their feature.
+`framer-motion` only (convert `motion/react` imports; never install `motion`) · `lucide-react` (no brand logos; use inline SVGs for those). Keep snippet-specific packages (e.g. `three`, `cobe`) isolated to their feature.
 ## 5. Commands
 `npm run dev` · `npm run build` · `npm run lint` · `npx tsc --noEmit`
 ## 6. Critical Rules
@@ -21,4 +21,3 @@ Next.js 16 (App Router, latest patch) · TypeScript (`strict: true`) · Tailwind
 - **XSS:** avoid `dangerouslySetInnerHTML`; review pasted snippets before use.
 - **If server code is added:** enforce server-side auth on protected routes/queries (never trust client state); allow-list server-fetched external URLs; validate payloads server-side (e.g. Zod); parameterize DB queries; return generic errors (no stack traces/paths/raw errors); rate-limit public endpoints; cap payload sizes.
 - **Agent Safety:** never request prod DB credentials; no destructive commands (`rm -rf`, `DROP TABLE`) without explicit manual approval.
- 
