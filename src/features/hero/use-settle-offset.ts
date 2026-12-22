@@ -21,11 +21,11 @@ export function useSettleOffset(
 
     const styles = getComputedStyle(container);
     const padTop = parseFloat(styles.paddingTop) || 0;
-    const padRight = parseFloat(styles.paddingRight) || 0;
+    const padLeft = parseFloat(styles.paddingLeft) || 0;
 
     // offsetLeft/offsetTop are relative to the positioned container and
     // unaffected by CSS transforms, so remeasuring never accumulates drift.
-    const x = container.clientWidth - padRight - (target.offsetLeft + target.offsetWidth);
+    const x = padLeft - target.offsetLeft;
     const y = padTop - target.offsetTop;
 
     setOffset((prev) => (prev.x === x && prev.y === y ? prev : { x, y }));
