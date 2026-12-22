@@ -21,8 +21,6 @@
   --color-chip-progress: #309138;
   --color-chip-done: #22c55e;
   --color-chip-error: #ef4444;
-  --color-glow-primary: rgb(168 85 247 / 0.28);
-  --color-glow-secondary: rgb(196 181 253 / 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
