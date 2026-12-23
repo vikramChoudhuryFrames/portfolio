@@ -59,12 +59,12 @@ const WORDS: Record<CallChipStatus, string> = { running: 'running', done: 'done'
 const fmt = (ms: number) => (ms < 10000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const glyphOf = (s: CallChipStatus): Glyph => (s === 'done' ? 'check' : s === 'error' ? 'retry' : 'tool');
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 const StartLoader: React.FC<CallChipProps> = ({
     icon = 'terminal',
-    name = 'bash',
-    argument = 'npm test',
+    name = 'Generating...',
+    argument = '',
     status = 'running',
     expectedMs = 2500,
     size = 34,
@@ -231,10 +231,7 @@ const StartLoader: React.FC<CallChipProps> = ({
                 </span>
             </span>
             <span className="relative font-medium" aria-hidden="true">
-                {name}
-            </span>
-            <span className="relative truncate opacity-75" aria-hidden="true">
-                {argument}
+                Generating..
             </span>
             <span
                 hidden={!showTimer}

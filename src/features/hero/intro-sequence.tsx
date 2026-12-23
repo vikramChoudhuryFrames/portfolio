@@ -1,37 +1,65 @@
 'use client';
 
-import { useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { Code2, Home, User } from 'lucide-react';
+import AgentRelay, { type RelayAgent } from '@/components/ui/agent-relay';
 import { GitHubButton } from '@/components/ui/github-button';
 import Greet from '@/components/ui/greet';
 import { InternshipBadge } from '@/components/ui/internship-badge';
 import { LinkedInButton } from '@/components/ui/linkedin-button';
 import StartLoader from '@/components/ui/start-loader';
 import { TraitButton } from '@/components/ui/trait-button';
+import { AboutSection } from '@/features/about/about-section';
+import { WorkSection } from '@/features/work/work-section';
 import { INTRO_COPY } from '@/data/intro';
 import { useIntroState } from './use-intro-state';
 import { useSettleOffset } from './use-settle-offset';
 
 const emptySubscribe = () => () => { };
 
-function HeroBackgroundTexture() {
+const NAV_AGENTS: RelayAgent[] = [
+  {
+    id: 'home',
+    name: 'Home',
+    icon: <Home className="h-5 w-5" aria-hidden="true" />,
+  },
+  {
+    id: 'about',
+    name: 'Me',
+    icon: <User className="h-5 w-5" aria-hidden="true" />,
+  },
+  {
+    id: 'work',
+    name: 'Work',
+    icon: <Code2 className="h-5 w-5" aria-hidden="true" />,
+  },
+];
+
+function HeroBackgroundTexture({
+  src = '/background01.jpg',
+  priority = true,
+}: {
+  src?: string;
+  priority?: boolean;
+}) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden"
       style={{
         maskImage: 'linear-gradient(to left, black 0%, black 40%, transparent 90%)',
         WebkitMaskImage: 'linear-gradient(to left, black 0%, black 40%, transparent 90%)',
       }}
     >
       <Image
-        src="/background01.jpg"
+        src={src}
         alt=""
         fill
-        priority
+        priority={priority}
         sizes="100vw"
-        className="object-cover object-center opacity-40"
+        className="object-cover object-center opacity-55 contrast-110"
       />
     </div>
   );
@@ -92,6 +120,10 @@ export default function IntroSequence() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const heroRef = useRef<HTMLElement>(null);
   const greetingRef = useRef<HTMLDivElement>(null);
+  const subheadlineRef = useRef<HTMLParagraphElement>(null);
+  const aboutSentinelRef = useRef<HTMLDivElement>(null);
+  const [isSubheadlineAboveViewport, setIsSubheadlineAboveViewport] = useState(false);
+  const [isPastAboutMid, setIsPastAboutMid] = useState(false);
 
   const showLoader =
     state === 'loading-visible' || state === 'done-hold' || state === 'transition-light';
@@ -105,6 +137,62 @@ export default function IntroSequence() {
   const shouldSettle = state === 'greeting-settle' || state === 'settled';
   const showSubheadline = state === 'settled';
   const showTexture = state === 'settled';
+  const showSecondBg = state === 'settled' && isSubheadlineAboveViewport;
+  const showThirdBg = state === 'settled' && isPastAboutMid;
+  const activeNav = showThirdBg ? 'work' : showSecondBg ? 'about' : 'home';
+
+  const handleNavSelect = (id: string) => {
+    const behavior: ScrollBehavior = reducedMotion ? 'auto' : 'smooth';
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
+  };
+
+  useEffect(() => {
+    if (state !== 'settled') {
+      return;
+    }
+
+    const subheadlineEl = subheadlineRef.current;
+    const aboutSentinelEl = aboutSentinelRef.current;
+    if (!subheadlineEl && !aboutSentinelEl) return;
+
+    const subheadlineObserver = subheadlineEl
+      ? new IntersectionObserver(
+          ([entry]) => {
+            if (!entry) return;
+            setIsSubheadlineAboveViewport(
+              !entry.isIntersecting && entry.boundingClientRect.top < 0
+            );
+          },
+          { threshold: 0 }
+        )
+      : null;
+
+    const aboutObserver = aboutSentinelEl
+      ? new IntersectionObserver(
+          ([entry]) => {
+            if (!entry) return;
+            setIsPastAboutMid(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+          },
+          { threshold: 0 }
+        )
+      : null;
+
+    if (subheadlineEl && subheadlineObserver) {
+      subheadlineObserver.observe(subheadlineEl);
+    }
+    if (aboutSentinelEl && aboutObserver) {
+      aboutObserver.observe(aboutSentinelEl);
+    }
+
+    return () => {
+      subheadlineObserver?.disconnect();
+      aboutObserver?.disconnect();
+    };
+  }, [state]);
 
   const offset = useSettleOffset(heroRef, greetingRef, showGreeting);
 
@@ -150,7 +238,7 @@ export default function IntroSequence() {
         transition={{ duration: timing.backdrop / 1000, ease: 'easeOut' }}
       >
         <motion.div
-          className="absolute inset-0"
+          className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden"
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: showTexture ? 1 : 0 }}
           transition={
@@ -159,11 +247,46 @@ export default function IntroSequence() {
               : { duration: timing.backdrop / 1000, ease: 'easeOut' }
           }
         >
-          <HeroBackgroundTexture />
+          <motion.div
+            className="absolute inset-0"
+            initial={false}
+            animate={{ opacity: !showSecondBg && !showThirdBg ? 1 : 0 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 0.7, ease: 'easeInOut' }
+            }
+          >
+            <HeroBackgroundTexture src="/background01.jpg" priority />
+          </motion.div>
+          <motion.div
+            className="absolute inset-0"
+            initial={false}
+            animate={{ opacity: showSecondBg && !showThirdBg ? 1 : 0 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 0.7, ease: 'easeInOut' }
+            }
+          >
+            <HeroBackgroundTexture src="/background02.png" priority={false} />
+          </motion.div>
+          <motion.div
+            className="absolute inset-0"
+            initial={false}
+            animate={{ opacity: showThirdBg ? 1 : 0 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 0.7, ease: 'easeInOut' }
+            }
+          >
+            <HeroBackgroundTexture src="/background03.png" priority={false} />
+          </motion.div>
         </motion.div>
       </motion.div>
 
-      <div className="relative z-20 flex min-h-dvh w-full items-center justify-center">
+      <div id="home" className="relative z-20 flex min-h-dvh w-full items-center justify-center">
         <section
           ref={heroRef}
           aria-label="Hero"
@@ -197,6 +320,7 @@ export default function IntroSequence() {
               />
               <div className="absolute left-0 top-full mt-4 w-[min(36rem,calc(100vw-3rem))]">
                 <motion.p
+                  ref={subheadlineRef}
                   aria-hidden={!showSubheadline}
                   className={`text-left text-lg leading-relaxed text-neutral-600 sm:text-xl ${
                     showSubheadline ? 'pointer-events-auto' : 'pointer-events-none'
@@ -234,7 +358,10 @@ export default function IntroSequence() {
                 >
                   {[INTRO_COPY.traits.slice(0, 3), INTRO_COPY.traits.slice(3, 6)].map(
                     (row, rowIdx) => (
-                      <div key={rowIdx} className="flex flex-wrap items-center gap-2.5">
+                      <div
+                        key={rowIdx}
+                        className="flex flex-wrap items-center gap-2.5"
+                      >
                         {row.map((trait) => (
                           <motion.div
                             key={trait}
@@ -267,7 +394,10 @@ export default function IntroSequence() {
       </div>
 
       {state === 'settled' ? (
-        <section className="relative z-20 min-h-dvh w-full" aria-label="Section 2" />
+        <>
+          <AboutSection reducedMotion={reducedMotion} sentinelRef={aboutSentinelRef} />
+          <WorkSection />
+        </>
       ) : null}
 
       {!mounted ? (
@@ -275,6 +405,32 @@ export default function IntroSequence() {
           <StaticSettledFallback />
         </div>
       ) : null}
+
+      <motion.div
+        aria-hidden={!showBackdrop}
+        className={`fixed left-4 top-1/2 z-40 -translate-y-1/2 sm:left-6 ${
+          showBackdrop ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+        initial={reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: showBackdrop ? 1 : 0 }}
+        transition={
+          reducedMotion
+            ? { duration: 0 }
+            : { duration: timing.backdrop / 1000, ease: 'easeOut' }
+        }
+      >
+        <AgentRelay
+          agents={NAV_AGENTS}
+          value={activeNav}
+          onChange={handleNavSelect}
+          showRouter={false}
+          showTasks={false}
+          colored={false}
+          width={196}
+          spacing={14}
+          duration={reducedMotion ? 0 : 720}
+        />
+      </motion.div>
 
       <motion.div
         aria-hidden={!showBackdrop}
