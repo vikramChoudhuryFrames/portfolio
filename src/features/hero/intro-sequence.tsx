@@ -124,6 +124,7 @@ export default function IntroSequence() {
   const aboutSentinelRef = useRef<HTMLDivElement>(null);
   const [isSubheadlineAboveViewport, setIsSubheadlineAboveViewport] = useState(false);
   const [isPastAboutMid, setIsPastAboutMid] = useState(false);
+  const [isNavReady, setIsNavReady] = useState(false);
 
   const showLoader =
     state === 'loading-visible' || state === 'done-hold' || state === 'transition-light';
@@ -193,6 +194,21 @@ export default function IntroSequence() {
       aboutObserver?.disconnect();
     };
   }, [state]);
+
+  useEffect(() => {
+    if (state !== 'settled') {
+      return;
+    }
+
+    const timer = setTimeout(
+      () => {
+        setIsNavReady(true);
+      },
+      reducedMotion ? 0 : 1400
+    );
+
+    return () => clearTimeout(timer);
+  }, [state, reducedMotion]);
 
   const offset = useSettleOffset(heroRef, greetingRef, showGreeting);
 
@@ -407,16 +423,16 @@ export default function IntroSequence() {
       ) : null}
 
       <motion.div
-        aria-hidden={!showBackdrop}
+        aria-hidden={!isNavReady}
         className={`fixed left-4 top-1/2 z-40 -translate-y-1/2 sm:left-6 ${
-          showBackdrop ? 'pointer-events-auto' : 'pointer-events-none'
+          isNavReady ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
-        initial={reducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: showBackdrop ? 1 : 0 }}
+        initial={{ opacity: 0, x: -12 }}
+        animate={isNavReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
         transition={
           reducedMotion
             ? { duration: 0 }
-            : { duration: timing.backdrop / 1000, ease: 'easeOut' }
+            : { duration: 0.5, ease: 'easeOut' }
         }
       >
         <AgentRelay
