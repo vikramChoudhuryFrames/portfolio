@@ -1,7 +1,22 @@
 export const INTRO_COPY = {
   greeting: "Hello , I'm Vikram",
+  subheadline: [
+    { text: "A ", highlight: false },
+    { text: "Designer", highlight: true },
+    { text: " who etches solutions for complex products and an ", highlight: false },
+    { text: "Engineer", highlight: true },
+    { text: " who builds real solutions using AI.", highlight: false },
+  ],
   loaderName: "bash",
   loaderArgument: "npm test",
+  traits: [
+    "Creative Designer",
+    "System Thinker",
+    "Problem solver",
+    "Detail-oriented",
+    "Team led",
+    "Agentic Builder",
+  ],
 } as const;
 
 export const INTRO_TIMING = {
