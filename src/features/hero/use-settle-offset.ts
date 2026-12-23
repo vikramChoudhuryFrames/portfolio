@@ -25,8 +25,8 @@ export function useSettleOffset(
 
     // offsetLeft/offsetTop are relative to the positioned container and
     // unaffected by CSS transforms, so remeasuring never accumulates drift.
-    const x = padLeft - target.offsetLeft;
-    const y = padTop - target.offsetTop;
+    const x = padLeft - target.offsetLeft - 16;
+    const y = padTop - target.offsetTop + 56;
 
     setOffset((prev) => (prev.x === x && prev.y === y ? prev : { x, y }));
   }, [containerRef, targetRef]);
