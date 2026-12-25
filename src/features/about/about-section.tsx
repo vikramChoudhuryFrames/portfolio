@@ -40,25 +40,25 @@ export function AboutSection({ reducedMotion, sentinelRef }: AboutSectionProps) 
             {ABOUT_COPY.title}
           </h2>
 
-          <p className="mt-8 text-base leading-relaxed text-neutral-800 sm:text-lg">
+          <p className="mt-8 text-lg leading-relaxed text-neutral-900 sm:text-[19px]">
             {ABOUT_COPY.lead}
           </p>
 
-          <p className="mt-8 text-base leading-relaxed text-neutral-700 sm:text-lg">
+          <p className="mt-8 text-lg leading-relaxed text-neutral-900 sm:text-[19px]">
             {ABOUT_COPY.paragraphs.childhood}
           </p>
 
-          <p className="mt-4 text-base leading-relaxed text-neutral-700 sm:text-lg">
+          <p className="mt-4 text-lg leading-relaxed text-neutral-900 sm:text-[19px]">
             {ABOUT_COPY.paragraphs.designBeforeQuote}
             <em>&ldquo;{ABOUT_COPY.paragraphs.designQuote}&rdquo;</em>
             {ABOUT_COPY.paragraphs.designAfterQuote}
           </p>
 
-          <p className="mt-4 text-base leading-relaxed text-neutral-700 sm:text-lg">
+          <p className="mt-4 text-lg leading-relaxed text-neutral-900 sm:text-[19px]">
             {ABOUT_COPY.paragraphs.engineering}
           </p>
 
-          <p className="mt-4 text-base leading-relaxed text-neutral-700 sm:text-lg">
+          <p className="mt-4 text-lg leading-relaxed text-neutral-900 sm:text-[19px]">
             {ABOUT_COPY.paragraphs.closing}
           </p>
         </motion.div>
